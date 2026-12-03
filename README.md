@@ -1,16 +1,16 @@
 # Arduino Library for HLK-LD2410S 24GHz mmWave Sensor
 
-** ** PRELIMINARY ** **
+** **PRELIMINARY** **
 
 **Presence Radar Sensing Module with ICL1112 chip.**
 
-There are (at least) three versions of the LD2410 sensor module, the LD2410B, LD2410C and LD2410S. _This library is only for the LD2410S version._ These all use the ICLEGEND ICL111x chip, but with slightly different firmware.
+There are (at least) three versions of the LD2410 sensor module, the LD2410B, LD2410C and LD2410S. _This library is only for the LD2410S version._ These all use the ICLEGEND ICL111x chips, but have slightly different firmware.
 
-The LD2410B and LD2410C borda look the same but have a different communications protocol. Use the [LD2410mmWave Library](https://github.com/mumnachu/LD2410mmWave) for these. The WaveShare HMMD-mmWave-Sensor looks the same too, use the [HMMDmmWave Library](https://github.com/mumanchu/HMMDmmWave) for that one.
+The LD2410B and LD2410C boards look the same but have a different communications protocol. Use the [LD2410mmWave Library](https://github.com/mumnachu/LD2410mmWave) for these. The WaveShare HMMD-mmWave-Sensor looks the same too, use the [HMMDmmWave Library](https://github.com/mumanchu/HMMDmmWave) for that one.
 
 <img height="300" alt="LD2410S Board" src="images/hlk-ld2410s.jpg" />
 
-This board uses a binary UART protocol at a fixed speed of 115200 bps. If you have an MCU running at less that 120MHz, you must use `HardwareSerial`, it will be too slow for `SoftwareSerial`.
+This board uses a binary UART protocol at a fixed speed of 115200 bps. Either `HardwareSerial` or `SoftwareSerial` can be used. If you have an MCU running at less that 120MHz you should use `HardwareSerial`, because it will probably be too slow for `SoftwareSerial`.
 
 All settings are stored in nonvolatile memory, so they only need to be programmed/configured once. Use this library's `setXXX()` commands or the ICLEGEND's configuration application described below.
 
@@ -23,9 +23,9 @@ The `beginConfigurationMode()` and `endConfigurationMode()` methods control the 
 
 The _report messages_ sent by the sensor can be either _minimal_ or _standard_ format. Minimal messages contain just two values, the occupied state and the distance (cm). Standard messages contain this data, plus the energy values for each _distance gate_. 
 
-Which type of report message is sent can be configured with `setReportMode()`.
+Which type of report message is sent can be configured with `setStandardReportMode()`.
 
-Report messages should be polled by calling `pollMinimalReports()` or `pollStandardReports()` from `loop()`. The polling rate depends on the `stateReportRate` and the `distanceReportRate` in Hz.
+Report messages should be polled by calling `pollMinimalReports()` or `pollStandardReports()` from `loop()`. The polling rate depends on the `stateReportRate` and `distanceReportRate` parameters (0.5..8Hz).
 
 
 ## Distance Gates, Trigger Thresholds and Hold Thresholds
@@ -34,21 +34,21 @@ These mmWave sensors use the concept of _distance gates_. Each distance gate is 
 
 <!-- TODO image -->
 
-Each distance gate returns an energy value (dbs) in the _standard mode_ report messages. The energy value of each gate provides the approximate distance of an object. Higher energy values mean it is moving faster (or is bigger). Low energy values means the object is stationary (static). The sensor can tell approximately how far away a moving object is, but not its angular location.
+Each distance gate returns an energy value in the _standard mode_ report messages. The energy value of each gate provides the approximate distance of an object. Higher energy values mean it is moving faster (or is bigger). Low energy values means the object is stationary (static). The sensor can tell approximately how far away a moving object is, but not its angular location. You can convert the raw energy values to decibels using `energyToDb()`. (Note that the threshold values are in decibels.)
 
-To filter out noise (unwanted radar reflections), a _trigger threshold_ is used for each distance gate. When the energy level is at or beyond the trigger threshold value, the status will be set to 'occupied'. 
+To filter out noise (unwanted radar reflections), a _trigger threshold_ is used for each distance gate. The status will be set to 'occupied' when a gate's energy level is at or beyond the its trigger threshold value. 
 
 Each distance gate also has a _hold threshold_. After the trigger threshold is reached, the energy level must fall below the hold threshold value before that distance gate is assumed to be unoccupied. This provides hysteresis to prevent multiple triggers.
 
 If all energy levels are below both threshold values then the status becomes 'unoccupied' after the `unoccupiedDelay` period, see the `Parameters` structure.
 
-Threshold and energy values are in dbs, 10..95. They are configured either with the `HLK-LD2410S_TOOL.exe` application, or with the library's `writeTriggerThresholds()` and `writeHoldThresholds()` methods.
+Threshold and energy values are in decibels, 10..95. They are configured either with the `HLK-LD2410S_TOOL.exe` application, or with the library's `writeTriggerThresholds()` and `writeHoldThresholds()` methods.
 
 
 > [!NOTE]
 > The maximum number of distance gates for the LD2410S is 12 (not 16), so the maximum range is 8.4m. \
-> The minium distance gate should be kept at 0, because it cannot block the energy from the preceding distance gates. \
-> If using two sensors and some fancy software (coming soon from _mumanchu_), you could triangulate the precise positions of multiple objects on an X/Y axis.
+> The minium distance gate should be kept at 0, because the sensor cannot completely block the energy from the preceding distance gates. \
+> You could triangulate the precise positions of multiple objects on an X/Y axis by using two sensors, and some fancy software (coming soon from _mumanchu_).
 
 <!--
 • Trigger Threshold (Initial Detection). This is a higher energy bar. When a room is empty, the radar ignores minor background disturbances (like air currents or slight vibrations) and waits for a strong signal—such as someone walking in—before switching the status to "occupied".
@@ -59,19 +59,19 @@ Threshold and energy values are in dbs, 10..95. They are configured either with 
 
 ## Configuration Application (HLK-LD2410S_TOOL.exe)
 
-You do not really need this library to use the LD2410S. It can be configured using the Windows application, and the OT2 output can be polled to indicate occupied/unoccupied.
+You do not really need this library to use the LD2410S. The sensor can be configured with the Windows application, and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages.
 
-This application can be downloaded from the Hi-Link website, see the link at the end of this page. It was written by the chip manufacturer, ICLEGEND. It's not digitally signed but it contains the publisher information in the metadata.
+The configuration application can be downloaded from the Hi-Link website, see the link at the end of this page. It was written by the chip manufacturer, ICLEGEND. It's not digitally signed but it contains the publisher information in the metadata.
 
 For firmware version 1.1.1, you must use application version v1.3.0.1 or later. This application is also used to update the firmware. 
 
 It's a nice application and I have had no problems with it. 
 
-<img height="500" alt="HLK-LD2410S-TOOL(v1.3.0.1)" src="images/hlk-ld2410s-tool.jpg" />
+<img height="300" alt="HLK-LD2410S-TOOL(v1.3.0.1)" src="images/hlk-ld2410s-tool.jpg" />
 
 The Operations Guide document describes how to use it. See link at end of page. The screenshot in the document are in Chinese, but the application itself is available in English.
 
-All parameters and thresholds can be programmed. Or you can use the 'Generate Thresholds' feature to configure it for a static/unoccupied scene.
+All parameters and thresholds can be programmed. Or you can use the 'Gen. Threshold' feature to automatically configure it for a static/unoccupied scene (recommended).
 
 
 ## Firmware Versions
@@ -102,6 +102,9 @@ This library validates all the settings before they are written, so hopefully th
 
 ## Class Reference
 
+Full descriptions of each method can be found in the source code [LD2410SmmWave.h](src/LD2410SmmWave.h). The descriptions are not duplicated here.
+
+The library is in a single include file, not in two separate `.h` and `.cpp` files. This is fine if you want to access the class from a single source file, which is the usual case. If you need to access it from more than one source file, then move the code into its own `.cpp` file.
 
 ```cpp
 class LD2410SmmWave
@@ -181,9 +184,11 @@ public:
 
 The example sketch reads some data values, then starts polling the sensor and processes the report messages. Messages and report data is output to the Serial Monitor.
 
-You will need full debug features to see all the parameter an threshold values, or you can add additional `Serial.print()` statements yourself.
+To serial ports are needed, one for the sensor `Serial1` and one for the Serial Monitor `Serial`. The example code may not work for all MCUs, but several common MCUs are supported via the `#if defined(xxx)` statements.
 
-The example configures the sensor for Standard Report mode, so more detailed reports are sent. You can commment/uncomment the `sensor.setStandardReportMode(true/false)` line to select the report message format.
+You will need full debug features to see all the parameter and threshold values, or you can add additional `Serial.print()` statements yourself.
+
+The example configures the sensor for Standard Report mode, so more detailed report messages are sent. You can commment/uncomment the `sensor.setStandardReportMode(true/false)` line to select the report message format.
 
 When `DEBUG` is defined, the example sketch outputs all the communications data in hex to the Serial Monitor. You can disable that by commenting out the `#define DEBUG` line at the start of the sketch.
 
@@ -208,7 +213,7 @@ https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg
 Hi-Link HLK-LD2410S 24GHz mmWave Sensor \
 https://de.aliexpress.com/item/1005006165214992.html
 
-IC \
+ICLEGEND Chip \
 https://www.iclegend.com/en/product/ICL1112/
 
 
