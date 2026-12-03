@@ -79,7 +79,7 @@ public:
 	#pragma pack(push)
 	#pragma pack(1)
 
-	// General parameter, for read/writeParameters()
+	// General parameter, for get/setParameters()
 	struct Parameters {				// [default]
 		byte farthestGate;			// 0x05, maximum range, 1..16 x 0.7m [12 = 8.4m]
 		byte nearestGate;			// 0x0A, minimum range, 0..16 x 0.7m [leave at 0]
@@ -106,11 +106,11 @@ public:
 
 	// Two firmware behaviours: new=1.1.1, old=1.1.0 & 1.0.1
 	// >>> only NEW firmware v1.1.1 is supported <<<
-	// set by readFirmwareVersion()
+	// set by getFirmwareVersion()
 	bool oldFirmware;
 
 	// Which polling method to use, pollMinimalReports() or pollStandardReports(), 
-	// see setReportMode()
+	// see setStandardReportMode()
 	bool standardReports;	// false = minimal reports, true = standard reports
 
 	// Timestamp of last report message, use this for 'sensor off line' detection
@@ -118,7 +118,7 @@ public:
 
 	// Methods
 	bool begin(Stream* stream);
-	bool readFirmwareVersion(char* fwVersion /*15 chars + NUL*/);
+	bool getFirmwareVersion(char* fwVersion /*15 chars + NUL*/);
 	bool beginConfigurationMode();
 	bool endConfigurationMode();
 	bool setStandardReportMode(bool standardReportMode);
@@ -144,7 +144,7 @@ public:
 	ulong dbToEnergy(float db) { return (ulong)(powf(10.0f, db / 10.0f) + 0.5f); }
 
 protected:
-	// 'short' is *always* 16 bits (uint16_t is not needed)
+	// 'ushort' is *always* 16 bits (uint16_t is not needed)
 	ushort getShort(uint offset) { return *(ushort*)(rxMsg + offset); }
 
 	bool sendCommandAndGetResponse(const byte* command, byte length);
@@ -183,7 +183,7 @@ bool LD2410SmmWave::begin(Stream* stream)
 
 	// check the firmware version
 	char fwVersion[16];
-	if (!readFirmwareVersion(fwVersion))
+	if (!getFirmwareVersion(fwVersion))
 		return false;
 
 	// only new firmware versions are supported (>= 1.1.1)
@@ -248,7 +248,7 @@ bool LD2410SmmWave::setStandardReportMode(bool standardReportMode)
 // Read firmware version command, 2.2.2
 // char fwVersion[16] : for example, "1.1.1"
 // also sets up 'bool oldFirmware' because distance gate handling is different
-bool LD2410SmmWave::readFirmwareVersion(char* fwVersion /*15 chars + NUL*/)
+bool LD2410SmmWave::getFirmwareVersion(char* fwVersion /*15 chars + NUL*/)
 {
 	*fwVersion = '\0';
 	static const byte cmd[2] = { 0x00, 0x00 };
@@ -416,7 +416,7 @@ bool LD2410SmmWave::writeThresholds(byte command, const byte* thresholds /*[16]*
 		}
 		*pCmd = gate;
 		pCmd += 2;
-		*(ulong*)pCmd = t; // floatToLog((float)t);
+		*(ulong*)pCmd = t;
 		pCmd += 4;
 	}
 	if (pCmd - cmd != sizeof(cmd)) {
