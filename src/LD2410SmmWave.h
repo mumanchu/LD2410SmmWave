@@ -17,8 +17,8 @@ https://github.com/mumanchu/LD2410mmWave
 
 Manual for new firmware v1.1.1 - Manual is "V1.00, 2024/8/23"
 Section numbers in the source code refer to *this* document
-file:///C:/Users/matth/Documents/Visual%20Studio%202022/LD2410SmmWave/HLK-LD2410S-serial-communication-protocol-V1.00.pdf
-file:///C:/Users/matth/Downloads/HLK-LD2410S%20Operation%20Guide1.0%20.pdf
+https://muman.ch/pub/HLK-LD2410S-serial-communication-protocol-V1.00.pdf
+https://muman.ch/pub/HLK-LD2410S-operation-guide-1.0.pdf
 
 Hi-Link Product Documents
 https://hlktech.net/index.php?id=1176
