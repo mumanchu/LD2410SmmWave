@@ -23,9 +23,9 @@ The `beginConfigurationMode()` and `endConfigurationMode()` methods control the 
 
 The _report messages_ sent by the sensor can be either _minimal_ or _standard_ format. Minimal messages contain just two values, the occupied state and the distance (cm). Standard messages contain this data, plus the energy values for each _distance gate_. 
 
-Which type of report message is sent can be configured with `setStandardReportMode()`.
+Which type of report message is sent is configured with `setStandardReportMode()`.
 
-Report messages should be polled by calling `pollMinimalReports()` or `pollStandardReports()` from `loop()`. The polling rate depends on the `stateReportRate` and `distanceReportRate` parameters (0.5..8Hz).
+Report messages are polled by calling `pollMinimalReports()` or `pollStandardReports()` from `loop()`. The polling rate depends on the `stateReportRate` and `distanceReportRate` parameters (0.5..8Hz).
 
 
 ## Distance Gates, Trigger Thresholds and Hold Thresholds
@@ -36,7 +36,7 @@ These mmWave sensors use the concept of _distance gates_. Each distance gate is 
 
 For the LD2410S, the distance gates are 0.7m, not the 1m shown in the diagram above.
 
-Each distance gate returns an energy value in the _standard mode_ report messages. The energy value of each gate provides the approximate distance of an object. Higher energy values mean it is moving faster (or is bigger). Low energy values means the object is stationary (static). The sensor can tell approximately how far away a moving object is, but not its angular location. You can convert the raw energy values to decibels using `energyToDb()`. (Note that the threshold values are in decibels.)
+Each distance gate returns an energy value in the _standard mode_ report messages. The energy value of each gate provides the approximate distance of an object. Higher energy values mean it is moving faster (or is bigger). Low energy values means the object is stationary (static). The sensor can tell approximately how far away a moving object is, but not its angular location. You can convert the raw energy values to decibels using `energyToDb()`. (Note that the threshold values are already in decibels.)
 
 To filter out noise (unwanted radar reflections), a _trigger threshold_ is used for each distance gate. The status will be set to 'occupied' when a gate's energy level is at or beyond the its trigger threshold value. 
 
@@ -60,7 +60,7 @@ Threshold and energy values are in decibels, 10..95. They are configured either 
 
 ## Configuration Application (HLK-LD2410S_TOOL.exe)
 
-You do not really need this library to use the LD2410S. The sensor can be configured with the Windows application, and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages.
+You do not really need this library to use the LD2410S. The sensor can be configured with this Windows application, and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages.
 
 The configuration application can be downloaded from the Hi-Link website, see the link at the end of this page. It was written by the chip manufacturer, ICLEGEND. It's not digitally signed but it contains the publisher information in the metadata.
 
@@ -95,8 +95,6 @@ The message was: ```Error: unsupport dataType```
 I'm not sure why this happened, but I ran the configuration application and re-programmed the settings. After that, everything worked as expected.
 
 I guess the settings were invalid (had not been programmed?), and updating them corrected the values and fixed the problem. 
-
-This library validates all the settings before they are written, so hopefully this will not happen again.
 
 
 ## Class Reference
