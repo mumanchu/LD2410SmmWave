@@ -51,7 +51,7 @@ Threshold and energy values are in decibels, 10..95. They are configured either 
 
 > [!NOTE]
 > The maximum number of distance gates for the LD2410S is 12 (not 16), so the maximum range is 8.4m. \
-> The minium distance gate should be kept at 0, because the sensor cannot completely block the energy from the preceding distance gates. \
+> The minimum distance gate should be kept at 0, because the sensor cannot completely block the energy from the preceding distance gates. \
 > You could triangulate the precise positions of multiple objects on an X/Y axis by using two sensors, and some fancy software (coming soon from _mumanchu_).
 
 <!--
@@ -70,7 +70,7 @@ For firmware version 1.1.1, you must use application version v1.3.0.1 or later. 
 
 It's a nice application and I have had no problems with it. 
 
-The LD2410S sensor is connected directly to the PC's USB port using a USB-Serial adapter. It is recommended to use the Hi-Link adapter because this provides the 3.3V power for the sensor. WARNING! Other USB-Serial adapters only provide 5V, which may damage the sensor!
+The LD2410S sensor is connected directly to the PC's USB port using a USB-Serial adapter. It is recommended to use the Hi-Link adapter because this provides the 3.3V power for the sensor. WARNING! Other USB-Serial adapters only provide 5V (often labeled VCC), which will destroy the sensor! (Note that I have not tested this ;-)
 
 <img height="300" alt="HLK-LD2410S-TOOL(v1.3.0.1)" src="images/hlk-ld2410s-tool.jpg" />
 
@@ -83,9 +83,9 @@ All parameters and thresholds can be entered manually. Or you can use the 'Gen. 
 
 There seem to be three official firmware versions. 
 
-**v1.0.1 and v1.1.0** are old versions. These are not supported by this library because the threshold settings are different.
+_v1.0.1_ and _v1.1.0_ are old versions. These are not supported by this library because the threshold settings are different.
 
-**v1.1.1** is the latest version. Only this version is supported by this library.
+_v1.1.1_ is the latest version. Only this version is supported by this library.
 
 If you have one of the older versions, you can update the firmware using the ICLEGEND application, as described in the Operation Guide 1.0. This requires a USB-to-UART converter which is also able to supply the board's 3.3V power. This special converter can usually be purchased with the mmWave board, from the official Hi-Link store on AliExpress.
 
@@ -185,11 +185,11 @@ public:
 
 The example sketch reads some data values, then starts polling the sensor and processes the report messages. Messages and report data is output to the Serial Monitor.
 
-To serial ports are needed, one for the sensor `Serial1` and one for the Serial Monitor `Serial`. The example code may not work for all MCUs, but several common MCUs are supported via the `#if defined(xxx)` statements.
+Two serial ports are needed, one for the sensor `Serial1` and one for the Serial Monitor `Serial`. The example code may not work for all MCUs, but several common MCUs are supported via the `#if defined(xxx)` statements.
 
-You will need full debug features to see all the parameter and threshold values, or you can add additional `Serial.print()` statements yourself.
+You will need full debug features to view all the parameter and threshold values, or you can add additional `Serial.print()` statements yourself.
 
-The example configures the sensor for Standard Report mode, so more detailed report messages are sent. You can commment/uncomment the `sensor.setStandardReportMode(true/false)` line to select the report message format.
+The example configures the sensor for Standard Report mode, so the detailed report messages are sent. You can commment/uncomment the `sensor.setStandardReportMode(true/false)` lines to select the report message format.
 
 When `DEBUG` is defined, the example sketch outputs all the communications data in hex to the Serial Monitor. You can disable that by commenting out the `#define DEBUG` line at the start of the sketch.
 
