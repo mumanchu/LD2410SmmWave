@@ -6,7 +6,9 @@
 
 There are (at least) three versions of the LD2410 sensor module, the LD2410B, LD2410C and LD2410S. _This library is only for the LD2410S version._ These all use the ICLEGEND ICL111x chips, but have slightly different firmware.
 
-The LD2410B and LD2410C boards look the same but have a different communications protocol. Use the [LD2410mmWave Library](https://github.com/mumnachu/LD2410mmWave) for these. The WaveShare HMMD-mmWave-Sensor looks the same too, use the [HMMDmmWave Library](https://github.com/mumanchu/HMMDmmWave) for that one.
+The LD2410B and LD2410C boards look the same but have different communications protocols. Use the [LD2410mmWave Library](https://github.com/mumnachu/LD2410mmWave) for these. 
+
+The WaveShare HMMD-mmWave-Sensor (LD2420) looks the same too, but appearances can be deceptive. Use the [HMMDmmWave Library](https://github.com/mumanchu/HMMDmmWave) for that one.
 
 <img height="300" alt="LD2410S Board" src="images/hlk-ld2410s.jpg" />
 
@@ -40,7 +42,7 @@ For the LD2410S, the distance gates are 0.7m, not the 1m shown in the diagram ab
 
 Each distance gate returns an energy value in the _standard mode_ report messages. The energy value of each gate provides the approximate distance of an object. Higher energy values mean it is moving faster (or is bigger). Low energy values means the object is stationary (static). The sensor can tell approximately how far away a moving object is, but not its angular location. You can convert the raw energy values to decibels using `energyToDb()`. (Note that the threshold values are already in decibels.)
 
-To filter out noise (unwanted radar reflections), a _trigger threshold_ is used for each distance gate. The state will be set to _occupied_ when all the gates' energy levels are at or beyond their trigger threshold value. 
+To filter out noise (unwanted radar reflections), a _trigger threshold_ is used for each distance gate. The state will be set to _occupied_ when all the gates' energy levels are at or beyond their trigger threshold values. 
 
 Each distance gate also has a _hold threshold_. After the trigger threshold is reached, the energy level must fall below the hold threshold value before that distance gate is assumed to be unoccupied. This provides hysteresis to prevent multiple triggers.
 
@@ -62,9 +64,9 @@ Threshold and energy values are in decibels, 10..95. These are configured either
 
 ## Configuration Application (HLK-LD2410S_TOOL.exe)
 
-You do not really need this library to use the LD2410S. The sensor can be configured with this Hi-Link Windows application, and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages via the UART interface.
+You do not really need this library to use the LD2410S. The sensor can be configured with this Hi-Link/ICLEGEND Windows application, and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages via the UART interface.
 
-The configuration application can be downloaded from the Hi-Link website, see the link at the end of this page. It was written by the chip manufacturer, ICLEGEND. It's not digitally signed but it contains the publisher information in the metadata.
+The configuration application can be downloaded from the Hi-Link website, see the link at the end of this page. It was written by the chip manufacturer, ICLEGEND. It's not digitally signed but it contains the official publisher information in the metadata.
 
 For firmware version 1.1.1, you must use application version v1.3.0.1 or later. This application is also used to update the firmware. 
 
