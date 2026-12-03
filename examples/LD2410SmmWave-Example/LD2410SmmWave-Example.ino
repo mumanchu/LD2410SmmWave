@@ -122,7 +122,7 @@ void setup()
 	Serial.println(serialNumber);
 
 	char fwVersion[16];
-	ok = sensor.readFirmwareVersion(fwVersion);
+	ok = sensor.getFirmwareVersion(fwVersion);
 	Serial.print("Firmware version=");
 	Serial.println(fwVersion);
 	Serial.flush();
