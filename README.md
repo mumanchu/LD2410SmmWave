@@ -1,4 +1,4 @@
-# Arduino Library for HLK-LD2410S 24GHz mmWave Sensor
+﻿# Arduino Library for HLK-LD2410S 24GHz mmWave Sensor
 
 ** **PRELIMINARY** **
 
@@ -202,7 +202,7 @@ Section numbers in the source code refer to *this* document \
 https://muman.ch/pub/HLK-LD2410S-serial-communication-protocol-V1.00.pdf
 
 **LD2410S Operation Guide V1.0** \
-This describes the Windows application for configuration and firmware updates \
+This describes the Windows application for configuration and firmware updates, and contains a lot of other useful information. \
 https://muman.ch/pub/HLK-LD2410S-operation-guide-1.0.pdf
 
 Hi-Link Product Documents \
@@ -212,6 +212,7 @@ HLK-LD2410S Documents, Windows app and latest v1.1.1 firmware \
 https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg
 
 Hi-Link HLK-LD2410S 24GHz mmWave Sensor \
+on the AliExpress Hi-Link Module Store \
 https://de.aliexpress.com/item/1005006165214992.html
 
 ICLEGEND Chip \
