@@ -220,7 +220,7 @@ https://www.iclegend.com/en/product/ICL1112/
 
 | Date       | Version  | Notes        |
 |:---------- |:---------| :----------- |
-| 2026.12.03 | 0.0.0    | Preliminary (based on code from several the other mmWave sensors) |
+| 2026.12.03 | 0.0.0    | Preliminary  |
 
 
 <br/>
