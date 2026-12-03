@@ -169,7 +169,7 @@ void loop()
 		uint presence, distance;
 		if (sensor.pollMinimalReports(&presence, &distance)) {
 			sprintf(buf, "presence=%u distance=%u  ", presence, distance);
-			Serial.printf(buf);
+			Serial.println(buf);
 		}
 	}
 	Serial.flush();
