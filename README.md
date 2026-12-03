@@ -32,7 +32,9 @@ Report messages should be polled by calling `pollMinimalReports()` or `pollStand
 
 These mmWave sensors use the concept of _distance gates_. Each distance gate is a 0.7m (70cm) _radius_ from the sensor, with a detection angle of about 120 degrees. The number of distance gates (max. 16) can be configured to define the maximum range of the sensor, see `farthestGate` and `nearestGate`. 
 
-<!-- TODO image -->
+<img height="300" alt="LD2410S Mounting" src="images/ld2410s-sensor-mounting.jpg" />
+
+For the LD2410S, the distance gates are 0.7m, not the 1m shown in the diagram above.
 
 Each distance gate returns an energy value in the _standard mode_ report messages. The energy value of each gate provides the approximate distance of an object. Higher energy values mean it is moving faster (or is bigger). Low energy values means the object is stationary (static). The sensor can tell approximately how far away a moving object is, but not its angular location. You can convert the raw energy values to decibels using `energyToDb()`. (Note that the threshold values are in decibels.)
 
@@ -81,8 +83,6 @@ There seem to be three official firmware versions.
 **v1.0.1 and v1.1.0** are old versions. These are not supported by this library because the threshold settings are different.
 
 **v1.1.1** is the latest version. Only this version is supported by this library.
-
-<!-- HLK-LD2410S_TOOL_1.3.0.1ú¿suitable to 1.1.1 firmwareú® -->
 
 If you have one of the older versions, you can update the firmware using the ICLEGEND application, as described in the Operation Guide 1.0. This requires a USB-to-UART converter which is also able to supply the board's 3.3V power. This special converter can usually be purchased with the mmWave board. To update the firmware.
 
