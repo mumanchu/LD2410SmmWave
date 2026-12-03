@@ -117,7 +117,7 @@ public:
     #pragma pack(push)
     #pragma pack(1)
 
-    // General parameter, for read/writeParameters()
+    // General parameter, for get/setParameters()
     struct Parameters {             // [default]
         byte farthestGate;          // 0x05, maximum range, 1..16 x 0.7m [12 = 8.4m]
         byte nearestGate;           // 0x0A, minimum range, 0..16 x 0.7m [leave at 0]
@@ -144,7 +144,7 @@ public:
 
     // Two firmware behaviours: new=1.1.1, old=1.1.0 & 1.0.1
     // >>> only NEW firmware v1.1.1 is supported <<<
-    // set by readFirmwareVersion()
+    // set by getFirmwareVersion()
     bool oldFirmware;
 
     // Which polling method to use, pollMinimalReports() or pollStandardReports(), 
@@ -156,7 +156,7 @@ public:
 
     // Methods
     bool begin(Stream* stream);
-    bool readFirmwareVersion(char* fwVersion /*15 chars + NUL*/);
+    bool getFirmwareVersion(char* fwVersion /*15 chars + NUL*/);
     bool beginConfigurationMode();
     bool endConfigurationMode();
     bool setStandardReportMode(bool standardReportMode);
@@ -200,11 +200,11 @@ When `DEBUG` is defined, the example sketch outputs all the communications data 
 
 **LD2410S Communication Protocol V1.00, 2024/8/23** \
 for new firmware v1.1.1 \
-Section numbers in the source code refer to *this* document \
+Section numbers in the source code refer to *this version* of the document \
 https://muman.ch/pub/HLK-LD2410S-serial-communication-protocol-V1.00.pdf
 
 **LD2410S Operation Guide V1.0** \
-This describes the Windows application for configuration and firmware updates, and contains a lot of other useful information. \
+This document describes the Hi-Link/ICLEGEND Windows application for configuration and firmware updates, and contains lots of useful information. \
 https://muman.ch/pub/HLK-LD2410S-operation-guide-1.0.pdf
 
 Hi-Link Product Documents \
