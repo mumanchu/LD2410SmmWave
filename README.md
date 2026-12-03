@@ -14,7 +14,7 @@ The LD2410B and LD2410C boards look the same but have a different communications
 
 This board uses a binary UART protocol at a fixed speed of 115200 bps. Either `HardwareSerial` or `SoftwareSerial` can be used. If you have an MCU running at less that 120MHz you should use `HardwareSerial`, because it will probably be too slow for `SoftwareSerial` at 115200 bps.
 
-All settings are stored in nonvolatile memory, so they only need to be programmed/configured once. Use this library's `setXXX()` commands or the ICLEGEND's configuration application described below.
+All settings are stored in nonvolatile memory, so they only need to be programmed/configured once. Use this library's `setXXX()` commands or the Hi-Link/ICLEGEND configuration application described below.
 
 
 ## Configuration and Report Mode, Standard and Minimal Report Messages
@@ -40,13 +40,13 @@ For the LD2410S, the distance gates are 0.7m, not the 1m shown in the diagram ab
 
 Each distance gate returns an energy value in the _standard mode_ report messages. The energy value of each gate provides the approximate distance of an object. Higher energy values mean it is moving faster (or is bigger). Low energy values means the object is stationary (static). The sensor can tell approximately how far away a moving object is, but not its angular location. You can convert the raw energy values to decibels using `energyToDb()`. (Note that the threshold values are already in decibels.)
 
-To filter out noise (unwanted radar reflections), a _trigger threshold_ is used for each distance gate. The status will be set to 'occupied' when a gate's energy level is at or beyond its trigger threshold value. 
+To filter out noise (unwanted radar reflections), a _trigger threshold_ is used for each distance gate. The state will be set to _occupied_ when all the gates' energy levels are at or beyond their trigger threshold value. 
 
 Each distance gate also has a _hold threshold_. After the trigger threshold is reached, the energy level must fall below the hold threshold value before that distance gate is assumed to be unoccupied. This provides hysteresis to prevent multiple triggers.
 
-If all energy levels are below both threshold values then the status becomes 'unoccupied' after the `unoccupiedDelay` period, see the `Parameters` structure.
+If all the gates' energy levels are below both threshold values then the status becomes _unoccupied_ after the `unoccupiedDelay` period, see the `Parameters` structure.
 
-Threshold and energy values are in decibels, 10..95. They are configured either with the `HLK-LD2410S_TOOL.exe` application, or with the library's `writeTriggerThresholds()` and `writeHoldThresholds()` methods.
+Threshold and energy values are in decibels, 10..95. These are configured either with the `HLK-LD2410S_TOOL.exe` application, or with the library's `writeTriggerThresholds()` and `writeHoldThresholds()` methods.
 
 
 > [!NOTE]
@@ -87,7 +87,7 @@ _v1.0.1_ and _v1.1.0_ are old versions. These are not supported by this library 
 
 _v1.1.1_ is the latest version. Only this version is supported by this library.
 
-If you have one of the older versions, you can update the firmware using the ICLEGEND application, as described in the Operation Guide 1.0. This requires a USB-to-UART converter which is also able to supply the board's 3.3V power. This special converter can usually be purchased with the mmWave board, from the official Hi-Link store on AliExpress.
+If you have one of the older versions, you can update the firmware using the Hi-Link/ICLEGEND application, as described in the Operation Guide 1.0. This requires a USB-to-UART converter which is also able to supply the board's 3.3V power. This special converter can usually be purchased with the mmWave board, from the official Hi-Link store on AliExpress.
 
 
 ## Strange Error
@@ -189,7 +189,7 @@ Two serial ports are needed, one for the sensor `Serial1` and one for the Serial
 
 You will need full debug features to view all the parameter and threshold values, or you can add additional `Serial.print()` statements yourself.
 
-The example configures the sensor for Standard Report mode, so the detailed report messages are sent. You can commment/uncomment the `sensor.setStandardReportMode(true/false)` lines to select the report message format.
+The example configures the sensor for Standard Report mode, so the detailed report messages are sent. You can comment/uncomment the `sensor.setStandardReportMode(true/false)` lines to select the report message format.
 
 When `DEBUG` is defined, the example sketch outputs all the communications data in hex to the Serial Monitor. You can disable that by commenting out the `#define DEBUG` line at the start of the sketch.
 
