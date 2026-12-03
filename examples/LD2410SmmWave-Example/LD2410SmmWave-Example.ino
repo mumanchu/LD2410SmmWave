@@ -150,27 +150,29 @@ void setup()
 
 void loop()
 {
+	char buf[64];
+
 	// standard or minimal message polling
 	if (sensor.standardReports) {
 		LD2410SmmWave::StandardReportMessage reportMessage;
 		if (sensor.pollStandardReports(&reportMessage)) {
 			//Serial.println(reportMessage.occupiedState);
-
 			Serial.println();
 			for (int gate = 0; gate < 16; ++gate) {
 				ulong e = reportMessage.energyValues[gate];
-				Serial.printf("%-2i e=%-8lu db=%.02f\n\r", gate, e, sensor.energyToDb(e));
+				sprintf(buf, "%-2i e=%-8lu db=%.02f", gate, e, sensor.energyToDb(e));
+				Serial.println(buf);
 			}
-			Serial.flush();
 		}
 	}
 	else {
 		uint presence, distance;
 		if (sensor.pollMinimalReports(&presence, &distance)) {
-			Serial.printf("presence=%u distance=%u  ", presence, distance);
-			Serial.flush();
+			sprintf(buf, "presence=%u distance=%u  ", presence, distance);
+			Serial.printf(buf);
 		}
 	}
+	Serial.flush();
 
 	// on/offline handling
 	// should get a poll response at least every 2 seconds, we'll use 3 seconds
@@ -188,5 +190,4 @@ void loop()
 		offline = false;
 	}
 }
-
 
