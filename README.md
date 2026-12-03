@@ -32,7 +32,7 @@ Report messages are polled by calling `pollMinimalReports()` or `pollStandardRep
 
 ## Distance Gates, Trigger Thresholds and Hold Thresholds
 
-These mmWave sensors use the concept of _distance gates_. Each distance gate is a 0.7m (70cm) _radius_ from the sensor, with a detection angle of about 120 degrees. The number of distance gates (max. 16) can be configured to define the maximum range of the sensor, see `farthestGate` and `nearestGate`. 
+These mmWave sensors use the concept of _distance gates_. Each distance gate is a 0.7m (70cm) _radius_ from the sensor, with a detection angle of about 120 degrees. The number of distance gates (max. 16, or 12 for the 2401S) can be configured to define the maximum range of the sensor, see `farthestGate` and `nearestGate`. 
 
 <img height="300" alt="LD2410S Mounting" src="images/ld2410s-sensor-mounting.jpg" />
 
@@ -40,7 +40,7 @@ For the LD2410S, the distance gates are 0.7m, not the 1m shown in the diagram ab
 
 Each distance gate returns an energy value in the _standard mode_ report messages. The energy value of each gate provides the approximate distance of an object. Higher energy values mean it is moving faster (or is bigger). Low energy values means the object is stationary (static). The sensor can tell approximately how far away a moving object is, but not its angular location. You can convert the raw energy values to decibels using `energyToDb()`. (Note that the threshold values are already in decibels.)
 
-To filter out noise (unwanted radar reflections), a _trigger threshold_ is used for each distance gate. The status will be set to 'occupied' when a gate's energy level is at or beyond the its trigger threshold value. 
+To filter out noise (unwanted radar reflections), a _trigger threshold_ is used for each distance gate. The status will be set to 'occupied' when a gate's energy level is at or beyond its trigger threshold value. 
 
 Each distance gate also has a _hold threshold_. After the trigger threshold is reached, the energy level must fall below the hold threshold value before that distance gate is assumed to be unoccupied. This provides hysteresis to prevent multiple triggers.
 
@@ -62,7 +62,7 @@ Threshold and energy values are in decibels, 10..95. They are configured either 
 
 ## Configuration Application (HLK-LD2410S_TOOL.exe)
 
-You do not really need this library to use the LD2410S. The sensor can be configured with this Windows application, and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages.
+You do not really need this library to use the LD2410S. The sensor can be configured with this Hi-Link Windows application, and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages via the UART interface.
 
 The configuration application can be downloaded from the Hi-Link website, see the link at the end of this page. It was written by the chip manufacturer, ICLEGEND. It's not digitally signed but it contains the publisher information in the metadata.
 
@@ -70,13 +70,13 @@ For firmware version 1.1.1, you must use application version v1.3.0.1 or later. 
 
 It's a nice application and I have had no problems with it. 
 
-The LD2410S sensor is connected directly to the PC's USB port using a USB-Serial adapter. It is recommended to use the HLK adapter because this provides the 3.3V power for the sensor. WARNING! Other USB-Serial adapters only provide 5V,  which may damage the sensor!
+The LD2410S sensor is connected directly to the PC's USB port using a USB-Serial adapter. It is recommended to use the Hi-Link adapter because this provides the 3.3V power for the sensor. WARNING! Other USB-Serial adapters only provide 5V, which may damage the sensor!
 
 <img height="300" alt="HLK-LD2410S-TOOL(v1.3.0.1)" src="images/hlk-ld2410s-tool.jpg" />
 
 The Operation Guide document describes how to use it. See link at end of page. The screenshots in the document are in Chinese, but the application itself is available in English.
 
-All parameters and thresholds can be programmed. Or you can use the 'Gen. Threshold' feature to automatically configure it for a static/unoccupied scene (recommended).
+All parameters and thresholds can be entered manually. Or you can use the 'Gen. Threshold' feature to automatically configure the thresholds for a static/unoccupied scene (recommended).
 
 
 ## Firmware Versions
