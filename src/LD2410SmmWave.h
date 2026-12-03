@@ -4,7 +4,7 @@
 // Arduino Library for HLK-LD2410S 24GHz mmWave Sensor
 // Human Presence Radar Sensing Module with S3KM1110 chip
 // 
-// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.01
+// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.03
 // If you re-use this software, please include the above copyright notice
 // 
 // For details see github project
@@ -518,9 +518,10 @@ bool LD2410SmmWave::pollMinimalReports(uint* occupiedState, uint* distance)
 		#ifdef DEBUG
 		// display received characters in hex
 		if (b == 0x6E && pollState == 0)
-			Serial.println();
-		Serial.printf("%02X ", b);
-		Serial.flush();
+			LD2410S_PRINTLN();
+		char buf[8];
+		sprintf(buf, "%02X ", b);
+		LD2410S_PRINT(buf);
 		#endif
 
 		switch (pollState) {
