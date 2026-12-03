@@ -1,4 +1,4 @@
-﻿# Arduino Library for HLK-LD2410S 24GHz mmWave Sensor
+# Arduino Library for HLK-LD2410S 24GHz mmWave Sensor
 
 ** **PRELIMINARY** **
 
@@ -9,6 +9,8 @@ There are (at least) three versions of the LD2410 sensor module, the LD2410B, LD
 The LD2410B and LD2410C boards look the same but have a different communications protocol. Use the [LD2410mmWave Library](https://github.com/mumnachu/LD2410mmWave) for these. The WaveShare HMMD-mmWave-Sensor looks the same too, use the [HMMDmmWave Library](https://github.com/mumanchu/HMMDmmWave) for that one.
 
 <img height="300" alt="LD2410S Board" src="images/hlk-ld2410s.jpg" />
+
+(OT1 = TX)
 
 This board uses a binary UART protocol at a fixed speed of 115200 bps. Either `HardwareSerial` or `SoftwareSerial` can be used. If you have an MCU running at less that 120MHz you should use `HardwareSerial`, because it will probably be too slow for `SoftwareSerial` at 115200 bps.
 
@@ -67,6 +69,8 @@ The configuration application can be downloaded from the Hi-Link website, see th
 For firmware version 1.1.1, you must use application version v1.3.0.1 or later. This application is also used to update the firmware. 
 
 It's a nice application and I have had no problems with it. 
+
+The LD2410S sensor is connected directly to the PC's USB port using a USB-Serial adapter. It is recommended to use the HLK adapter because this provides the 3.3V power for the sensor. WARNING! Other USB-Serial adapters only provide 5V,  which may damage the sensor!
 
 <img height="300" alt="HLK-LD2410S-TOOL(v1.3.0.1)" src="images/hlk-ld2410s-tool.jpg" />
 
