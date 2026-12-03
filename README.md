@@ -1,4 +1,4 @@
-# Arduino Library for HLK-LD2410S 24GHz mmWave Sensor
+﻿# Arduino Library for HLK-LD2410S 24GHz mmWave Sensor
 
 ** **PRELIMINARY** **
 
@@ -10,7 +10,7 @@ The LD2410B and LD2410C boards look the same but have a different communications
 
 <img height="300" alt="LD2410S Board" src="images/hlk-ld2410s.jpg" />
 
-This board uses a binary UART protocol at a fixed speed of 115200 bps. Either `HardwareSerial` or `SoftwareSerial` can be used. If you have an MCU running at less that 120MHz you should use `HardwareSerial`, because it will probably be too slow for `SoftwareSerial`.
+This board uses a binary UART protocol at a fixed speed of 115200 bps. Either `HardwareSerial` or `SoftwareSerial` can be used. If you have an MCU running at less that 120MHz you should use `HardwareSerial`, because it will probably be too slow for `SoftwareSerial` at 115200 bps.
 
 All settings are stored in nonvolatile memory, so they only need to be programmed/configured once. Use this library's `setXXX()` commands or the ICLEGEND's configuration application described below.
 
@@ -58,7 +58,6 @@ Threshold and energy values are in decibels, 10..95. They are configured either 
 • Clearing the Room. As long as your subtle movements stay above the hold threshold, the sensor keeps the lights or automation on. Once the signal drops below the hold threshold (meaning you left), the sensor starts a countdown timer (often called the absence delay or fading time) before reporting the room as empty.
 -->
 
-
 ## Configuration Application (HLK-LD2410S_TOOL.exe)
 
 You do not really need this library to use the LD2410S. The sensor can be configured with the Windows application, and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages.
@@ -71,7 +70,7 @@ It's a nice application and I have had no problems with it.
 
 <img height="300" alt="HLK-LD2410S-TOOL(v1.3.0.1)" src="images/hlk-ld2410s-tool.jpg" />
 
-The Operations Guide document describes how to use it. See link at end of page. The screenshot in the document are in Chinese, but the application itself is available in English.
+The Operation Guide document describes how to use it. See link at end of page. The screenshots in the document are in Chinese, but the application itself is available in English.
 
 All parameters and thresholds can be programmed. Or you can use the 'Gen. Threshold' feature to automatically configure it for a static/unoccupied scene (recommended).
 
@@ -84,7 +83,7 @@ There seem to be three official firmware versions.
 
 **v1.1.1** is the latest version. Only this version is supported by this library.
 
-If you have one of the older versions, you can update the firmware using the ICLEGEND application, as described in the Operation Guide 1.0. This requires a USB-to-UART converter which is also able to supply the board's 3.3V power. This special converter can usually be purchased with the mmWave board. To update the firmware.
+If you have one of the older versions, you can update the firmware using the ICLEGEND application, as described in the Operation Guide 1.0. This requires a USB-to-UART converter which is also able to supply the board's 3.3V power. This special converter can usually be purchased with the mmWave board, from the official Hi-Link store on AliExpress.
 
 
 ## Strange Error
