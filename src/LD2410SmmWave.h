@@ -4,7 +4,7 @@
 // Arduino Library for HLK-LD2410S 24GHz mmWave Sensor
 // Human Presence Radar Sensing Module with S3KM1110 chip
 // 
-// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.03
+// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.04
 // If you re-use this software, please include the above copyright notice
 // 
 // For details see github project
@@ -31,7 +31,7 @@ https://drive.google.com/drive/folders/1wC8KC-DaNavNbpeVouZ1HdiBzZ9YrAcg
 
 #include <Arduino.h>
 
-// No need for the xxx_t definitions, just use the standards
+// No need for the xxx_t definitions, just use the C++ standards
 typedef unsigned char byte;     // always 8 bits
 typedef unsigned int uint;      // 16 or 32 bits, all code should work for both!
 typedef unsigned long ulong;    // always 32 bits
@@ -113,14 +113,14 @@ public:
 	// see setStandardReportMode()
 	bool standardReports;	// false = minimal reports, true = standard reports
 
-	// Timestamp of last report message, use this for 'sensor off line' detection
-	ulong lastReportTime;
+	// Timestamp of last message received, use this for 'sensor off line' detection
+	ulong lastResponseTime;
 
 	// Methods
 	bool begin(Stream* stream);
 	bool getFirmwareVersion(char* fwVersion /*15 chars + NUL*/);
 	bool beginConfigurationMode();
-	bool endConfigurationMode();
+	bool beginReportMode();
 	bool setStandardReportMode(bool standardReportMode);
 	bool setSerialNumber(const char* serialNumber /*8 chars + NUL*/);
 	bool getSerialNumber(char* serialNumber /*8 chars + NUL*/);
@@ -132,8 +132,10 @@ public:
 	bool getTriggerThresholds(byte* triggerThresholds /*[16]*/);
 	bool setHoldThresholds(const byte* holdThresholds /*[16]*/);
 	bool getHoldThresholds(byte* holdThresholds /*[16]*/);
-	bool autoUpdateThreshold(ushort triggerFactor, ushort distanceFactor,
-		ushort scanningTime);
+
+	bool autoUpdateThresholds(int triggerThresholdFactor, 
+		int holdThresholdFactor, int scanningTime,
+		bool (*callback)(int percent));
 
 	// Report message polling
 	bool pollMinimalReports(uint* occupiedState, uint* distance);
@@ -147,10 +149,12 @@ protected:
 	// 'ushort' is *always* 16 bits (uint16_t is not needed)
 	ushort getShort(uint offset) { return *(ushort*)(rxMsg + offset); }
 
+	bool receiveFullMessage();
 	bool sendCommandAndGetResponse(const byte* command, byte length);
 	bool receiveMessage(byte b);
 	bool writeThresholds(byte command, const byte* thresholds /*[16]*/);
 	bool readThresholds(byte command, byte* thresholds /*[16]*/);
+	bool pollAutoUpdateThresholdReport(int* percent);
 };
 
 // Message frame start and end sequences
@@ -169,12 +173,12 @@ bool LD2410SmmWave::begin(Stream* stream)
 	rxState = 0;
 	pollState = 0;
 	standardReports = false;
-	lastReportTime = 0;
+	lastResponseTime = 0;
 	oldFirmware = false;
 
-	// the sensor needs a startup time after power up,
+	// the sensor needs a startup time after it powers up,
 	// else communications fails
-	while (millis() < 3000)
+	while (millis() < 5000)
 		yield();
 
 	// we can't read the firmware vesrion unless in configuration mode
@@ -225,8 +229,9 @@ bool LD2410SmmWave::beginConfigurationMode()
 }
 
 // End configuration mode command, 2.2.4
-// back to "radar data output" mode
-bool LD2410SmmWave::endConfigurationMode()
+// Starts report mode
+// NOTE: If already in report mode it will get no response ("ack timeout")
+bool LD2410SmmWave::beginReportMode()
 {
 	// note: manual has send data and ACK telegrams switched
 	static const byte cmd[] = { 0xFE, 0x00 };
@@ -456,19 +461,96 @@ bool LD2410SmmWave::readThresholds(byte command, byte* thresholds /*[16]*/)
 	return true;
 }
 
-// Automatically update the thresholds for a static unoccupied scene, 2.2.9
-// returs progress report messages with 'progress * 100'
-// (this only works for new fw v1.1.1)
-bool LD2410SmmWave::autoUpdateThreshold(ushort triggerFactor,
-	ushort distanceFactor, ushort scanningTime)
+// Automatically update the threshold values for a static unoccupied scene, 2.2.9
+// The 'calibrates' the threshold values with what the sensor 'sees'.
+// This is a blocking method, it does not return until it is complete.
+// However, the 'callback(percent)' function is called regularly. This can 
+// be used to implement a user interface to display the progress, and handle 
+// an event (cancel button, etc) to abort the process.
+// triggerThresholdFactor : db, default = 2
+// holdThresholdFactor    : db, default = 1
+// scanningTime           : seconds, default = 120
+bool LD2410SmmWave::autoUpdateThresholds(int triggerThresholdFactor,
+	int holdThresholdFactor, int scanningTime, 
+	bool (*callback)(int percent))
 {
+	// only works for new firmware v1.1.1
+	if (oldFirmware)
+		return false;
+
+	// configuration mode is needed to send the command
+	if (!beginConfigurationMode())
+		return false;
+
+	// start auto update thresholds command
 	byte cmd[8];
 	memset(cmd, 0, sizeof(cmd));
-	cmd[0] = 0x09;
-	*(ushort*)(cmd + 2) = triggerFactor;
-	*(ushort*)(cmd + 4) = distanceFactor;	// retentionfactor?
-	*(ushort*)(cmd + 6) = scanningTime;
-	return sendCommandAndGetResponse(cmd, sizeof(cmd));
+	cmd[0] = 0x09;		// command
+	*(ushort*)(cmd + 2) = (ushort)triggerThresholdFactor;
+	*(ushort*)(cmd + 4) = (ushort)holdThresholdFactor;
+	*(ushort*)(cmd + 6) = (ushort)scanningTime;
+	if (!sendCommandAndGetResponse(cmd, sizeof(cmd)))
+		return false;
+
+	// report mode is need to receive the progress messages
+	if (!beginReportMode())
+		return false;
+
+	// receive progress reports until it reaches 100%
+	ulong timeout = (scanningTime + 10) * 1000;
+	ulong startTime = millis();
+	while (1) {
+		int percent;
+		if (pollAutoUpdateThresholdReport(&percent)) {
+			// received a message
+			if (callback != NULL) {
+				if (!(*callback)(percent))
+					return false;	// user aborted
+			}
+			if (percent >= 100)
+				break;				// all done, success
+		}
+		if ((millis() - startTime) > timeout) {
+			LD2410S_LOGERROR("auto update timeout");
+			return false;
+		}
+	}
+	return true;
+}
+bool LD2410SmmWave::pollAutoUpdateThresholdReport(int* percent)
+{
+	*percent = -1;
+	if (!receiveFullMessage())
+		return false;
+	if (rxMsgLength != 3) {
+		LD2410S_LOGERROR("invalid rxMsgLength auto");
+		return false;
+	}
+	if (rxMsg[0] != 3) {
+		LD2410S_LOGERROR("invalid dataType");
+		return false;
+	}
+	*percent = rxMsg[1];	// 0..100
+	return true;
+}
+
+// Accumulate and validate next full message
+// returns true if full message received, false if no valid message or 
+// message not fully received
+bool LD2410SmmWave::receiveFullMessage()
+{
+	while (stream->available()) {
+		int b = stream->read();
+		if (b < 0)		// (this should never happen)
+			break;
+		if (receiveMessage(b)) {
+			// full message received
+			lastResponseTime = millis();
+			return true;
+		}
+	}
+	// no message, or message not fully received
+	return false;
 }
 
 // Poll "standard" report messages
@@ -476,24 +558,12 @@ bool LD2410SmmWave::autoUpdateThreshold(ushort triggerFactor,
 // it's probably not neccessary to process all of the messages!
 bool LD2410SmmWave::pollStandardReports(StandardReportMessage* reportMessage)
 {
-	// get the next valid report message
-	bool gotResponse = false;
-	while (stream->available()) {
-		int b = stream->read();
-		if (b < 0)		// (this should never happen)
-			break;
-		gotResponse = receiveMessage(b) && !cmdResponse;
-		if (gotResponse)
-			break;
-	}
-	if (!gotResponse)	// no response, or response not fully received
+	if (!receiveFullMessage())
 		return false;
 	if (rxMsgLength != 0x46 || rxMsgLength != sizeof(StandardReportMessage)) {
 		LD2410S_LOGERROR("invalid rxMsgLength standard");
 		return false;
 	}
-	lastReportTime = millis();
-
 	// return the data,
 	// structure has same binary format as message data
 	memcpy((byte*)reportMessage, rxMsg, sizeof(StandardReportMessage));
@@ -538,7 +608,7 @@ bool LD2410SmmWave::pollMinimalReports(uint* occupiedState, uint* distance)
 		case 4:
 			pollState = 0;
 			if (b == 0x62) {		// end characteur
-				lastReportTime = millis();
+				lastResponseTime = millis();
 				// return the data
 				*occupiedState = pollMsg[0];;
 				*distance = *(ushort*)(pollMsg + 1);
@@ -588,17 +658,9 @@ bool LD2410SmmWave::sendCommandAndGetResponse(const byte* command, byte length)
 	// wait for ack response, or timeout
 	rxState = 0;
 	ulong startms = millis();
-	bool gotResponse = false;
+	//bool gotResponse = false;
 	while (1) {
-		while (stream->available()) {
-			int b = stream->read();
-			if (b < 0)		// (should never happen)
-				break;
-			gotResponse = receiveMessage(b);
-			if (gotResponse)
-				break;
-		}
-		if (gotResponse)
+		if (receiveFullMessage())
 			break;
 		if (millis() - startms > 1000) {
 			LD2410S_LOGERROR("ack timeout");
