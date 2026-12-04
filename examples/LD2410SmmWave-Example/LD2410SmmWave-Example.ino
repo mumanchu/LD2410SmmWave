@@ -9,13 +9,11 @@
 // For LD2410B and LD2410C sensors, use this library
 // https://github.com/mumanchu/LD2410mmWave
 
-
 // Comment this out to hide the debug output
 #define DEBUG
 
 
 // The usual 'Serial' is for the Serial Monitor so you can see the data
-
 // 'Serial1' is used for the mmWave sensor's UART, but the pins may be 
 // different on each microcontroller board. Here are some examples...
 
@@ -75,19 +73,10 @@ void LogError(char* msg, char* file, unsigned int line)
 #define LD2410S_PRINTLN(s)
 #endif
 
+
 // The LD2410SmmWave Library
-#define LD2410S_ENABLE_CONFIG
 #include "LD2410SmmWave.h"
 LD2410SmmWave sensor;
-
-
-// return false to abort
-bool autoUpdateCallback(int percentX100)
-{
-	Serial.println(percentX100);
-
-	return true;
-}
 
 
 void setup()
