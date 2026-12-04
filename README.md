@@ -18,18 +18,20 @@ This board uses a binary UART protocol at a fixed speed of 115200 bps. Either `H
 
 All settings are stored in nonvolatile memory, so they only need to be programmed/configured once. Use this library's `setXXX()` commands or the Hi-Link/ICLEGEND configuration application described below.
 
+You do not really need this library to use the LD2410S. The sensor can be configured with the Hi-Link/ICLEGEND Windows application and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages via the UART interface and you'll need this library.
+
 
 ## Configuration and Report Mode, Standard and Minimal Report Messages
 
 The sensor can either be in _Configuration Mode_, ready to receive configuration commands, or in _Report Mode_ where it sends _status report messages_ several times a second.
 
-The `beginConfigurationMode()` and `endConfigurationMode()` methods control the mode. The sensor must be put into configuration mode before any configuration commands are sent, and taken out of configuration mode so it begins sending report messages. 
+The `beginConfigurationMode()` and `beginReportMode()` methods select the mode. The sensor must be put into configuration mode before any configuration commands are sent, and taken out of configuration mode so it begins sending report messages. 
 
 The _report messages_ sent by the sensor can be either _minimal_ or _standard_ format. Minimal messages contain just two values, the occupied state and the distance (cm). Standard messages contain this data, plus the energy values for each _distance gate_. 
 
-Which type of report message is sent is configured with `setStandardReportMode()`.
+Which type of report message is sent is configured with `setStandardReportMode()`. On power up it is always in _minimal report mode_, this setting is not stored in nonvolatile memory. So you must always call `setStandardReportMode(true)` to receive the detailed report messages.
 
-Report messages are polled by calling `pollMinimalReports()` or `pollStandardReports()` from `loop()`. The polling rate depends on the `stateReportRate` and `distanceReportRate` parameters (0.5..8Hz).
+Report messages are polled by calling `pollMinimalReports()` or `pollStandardReports()` from `loop()`. The message rate depends on the `stateReportRate` and `distanceReportRate` parameters (0.5..8Hz), but it also varies according to the current state. It's best to call the polling functions as fast as possiblt from the loop. It does not matter if report messages are lost because the next report will arrive very soon.
 
 
 ## Distance Gates, Trigger Thresholds and Hold Thresholds
@@ -50,21 +52,13 @@ If all the gates' energy levels are below both threshold values then the status 
 
 Threshold and energy values are in decibels, 10..95. These are configured either with the `HLK-LD2410S_TOOL.exe` application, or with the library's `writeTriggerThresholds()` and `writeHoldThresholds()` methods.
 
-
 > [!NOTE]
 > The maximum number of distance gates for the LD2410S is 12 (not 16), so the maximum range is 8.4m. \
 > The minimum distance gate should be kept at 0, because the sensor cannot completely block the energy from the preceding distance gates. \
 > You could triangulate the precise positions of multiple objects on an X/Y axis by using two sensors, and some fancy software (coming soon from _mumanchu_).
 
-<!--
-• Trigger Threshold (Initial Detection). This is a higher energy bar. When a room is empty, the radar ignores minor background disturbances (like air currents or slight vibrations) and waits for a strong signal—such as someone walking in—before switching the status to "occupied".
-• Hold Threshold (Maintaining Presence). Once the sensor is triggered, it lowers its requirement to this secondary threshold. Because a person who is sleeping, reading, or typing generates much weaker radar reflections than someone walking, the lower hold threshold allows the sensor to pick up micro-movements like breathing.
-• Clearing the Room. As long as your subtle movements stay above the hold threshold, the sensor keeps the lights or automation on. Once the signal drops below the hold threshold (meaning you left), the sensor starts a countdown timer (often called the absence delay or fading time) before reporting the room as empty.
--->
 
 ## Configuration Application (HLK-LD2410S_TOOL.exe)
-
-You do not really need this library to use the LD2410S. The sensor can be configured with this Hi-Link/ICLEGEND Windows application, and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages via the UART interface.
 
 The configuration application can be downloaded from the Hi-Link website, see the link at the end of this page. It was written by the chip manufacturer, ICLEGEND. It's not digitally signed but it contains the official publisher information in the metadata.
 
@@ -136,7 +130,7 @@ public:
         ulong energyValues[16];     // 32-bit raw energy values for each gate,
     };                              // convert to decibels with energyToDb()
 
-    #pragma pack(pop)	// back to default structure member packing
+    #pragma pack(pop)     // back to default structure member packing
 
     // This may be useful if the protocol changes, set by beginConfigurationMode()
     // for my board it is 3
@@ -148,17 +142,17 @@ public:
     bool oldFirmware;
 
     // Which polling method to use, pollMinimalReports() or pollStandardReports(), 
-    // see setReportMode()
-    bool standardReports;	// false = minimal reports, true = standard reports
+    // see setStandardReportMode()
+    bool standardReports;   // false = minimal reports, true = standard reports
 
-    // Timestamp of last report message, use this for 'sensor off line' detection
-    ulong lastReportTime;
+    // Timestamp of last message received, use this for 'sensor off line' detection
+    ulong lastResponseTime;
 
     // Methods
     bool begin(Stream* stream);
     bool getFirmwareVersion(char* fwVersion /*15 chars + NUL*/);
     bool beginConfigurationMode();
-    bool endConfigurationMode();
+    bool beginReportMode();
     bool setStandardReportMode(bool standardReportMode);
     bool setSerialNumber(const char* serialNumber /*8 chars + NUL*/);
     bool getSerialNumber(char* serialNumber /*8 chars + NUL*/);
@@ -170,8 +164,10 @@ public:
     bool getTriggerThresholds(byte* triggerThresholds /*[16]*/);
     bool setHoldThresholds(const byte* holdThresholds /*[16]*/);
     bool getHoldThresholds(byte* holdThresholds /*[16]*/);
-    bool autoUpdateThreshold(ushort triggerFactor, ushort distanceFactor,
-        ushort scanningTime);
+
+    bool autoUpdateThresholds(int triggerThresholdFactor, 
+        int holdThresholdFactor, int scanningTime,
+        bool (*callback)(int percent));
 
     // Report message polling
     bool pollMinimalReports(uint* occupiedState, uint* distance);
@@ -225,6 +221,7 @@ https://www.iclegend.com/en/product/ICL1112/
 
 | Date       | Version  | Notes        |
 |:---------- |:---------| :----------- |
+| 2026.12.04 | 0.0.1    | * Implemented `autoUpdateThresholds()` <br/> * Standard report mode must be re-configured on every power up |
 | 2026.12.03 | 0.0.0    | Preliminary  |
 
 
