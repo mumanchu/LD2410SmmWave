@@ -1,7 +1,5 @@
 ﻿# Arduino Library for HLK-LD2410S 24GHz mmWave Sensor
 
-** **PRELIMINARY** **
-
 **Presence Radar Sensing Module with ICL1112 chip.**
 
 There are (at least) three versions of the LD2410 sensor module, the LD2410B, LD2410C and LD2410S. _This library is only for the LD2410S version._ These all use the ICLEGEND ICL111x chips, but have slightly different firmware.
@@ -213,7 +211,7 @@ Hi-Link HLK-LD2410S 24GHz mmWave Sensor \
 on the AliExpress Hi-Link Module Store \
 https://de.aliexpress.com/item/1005006165214992.html
 
-ICLEGEND Chip \
+ICLEGEND ICL1112 Chip \
 https://www.iclegend.com/en/product/ICL1112/
 
 
