@@ -1,6 +1,6 @@
 ///////////////////////////////////////////////////////////////////////////////
 // Example for LD2410SmmWave Library for LD2410S mmWave Sensors
-// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.03
+// Copyright (C) https://muman.ch + https://github.com/mumanchu, 2026.12.04
 // If you re-use this software, please include the above copyright notice
 // 
 // For details see github
@@ -81,6 +81,15 @@ void LogError(char* msg, char* file, unsigned int line)
 LD2410SmmWave sensor;
 
 
+// return false to abort
+bool autoUpdateCallback(int percentX100)
+{
+	Serial.println(percentX100);
+
+	return true;
+}
+
+
 void setup()
 {
 	// Use different pins for Serial logging on the STM32 Nucleo-64 boards,
@@ -137,12 +146,14 @@ void setup()
 	ok = sensor.getHoldThresholds(holdThresholds);
 
 	// minimal or standard reporting
-	// comment out one 
+	// the report mode must be configured each time,
+	// it is not saved in nonvolatile memory,
+	// the default is minimal report mode
 	//sensor.setStandardReportMode(false);	// minimal reports
-	sensor.setStandardReportMode(true);		// standard reports
+	// call this to enable standard report mode
+	sensor.setStandardReportMode(true);	// standard reports
 
-	// back to report mode
-	ok = sensor.endConfigurationMode();
+	ok = sensor.beginReportMode();
 
 	Serial.println("\n\r********************\n\r");
 }
@@ -162,6 +173,7 @@ void loop()
 				ulong e = reportMessage.energyValues[gate];
 				sprintf(buf, "%-2i e=%-8lu db=%.02f", gate, e, sensor.energyToDb(e));
 				Serial.println(buf);
+				Serial.flush();
 			}
 		}
 	}
@@ -170,23 +182,25 @@ void loop()
 		if (sensor.pollMinimalReports(&presence, &distance)) {
 			sprintf(buf, "presence=%u distance=%u  ", presence, distance);
 			Serial.println(buf);
+			Serial.flush();
 		}
 	}
-	Serial.flush();
 
-	// on/offline handling
-	// should get a poll response at least every 2 seconds, we'll use 3 seconds
+	// on/offline handling, 5 second timeout
+	// we should get a poll response at least every 2 seconds
 	static bool offline = false;
-	if ((millis() - sensor.lastReportTime) > 3000 && sensor.lastReportTime != 0) {
+	if ((millis() - sensor.lastResponseTime) > 5000 && sensor.lastResponseTime != 0) {
 		// sensor is off line
 		if (!offline) {
 			Serial.println("Sensor offline");
+			Serial.flush();
 			offline = true;
 		}
 	}
 	else if (offline) {
 		// sensor back online
 		Serial.println("Sensor online");
+		Serial.flush();
 		offline = false;
 	}
 }
