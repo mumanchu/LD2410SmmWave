@@ -18,7 +18,7 @@ This board uses a binary UART protocol at a fixed speed of 115200 bps. Either `H
 
 All settings are stored in nonvolatile memory (except the _report mode_), so they only need to be programmed/configured once. Use this library's `setXXX()` commands or the Hi-Link/ICLEGEND configuration application described below.
 
-You do not really need this library to use the LD2410S. Once the sensor has been configured, the settings are restored from nonvolatile memory on power-up, and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages via the UART interface and you'll need this library.
+You do not really need this library to use the LD2410S. Once the sensor has been configured, the settings are restored from nonvolatile memory on power-up, and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the _standard report_ messages via the UART interface and you'll need this library.
 
 
 ## Configuration and Report Mode, Standard and Minimal Report Messages
@@ -54,8 +54,8 @@ Threshold and energy values are in decibels, 10..95. These are configured either
 
 > [!NOTE]
 > The maximum number of distance gates for the LD2410S is 12 (not 16), so the maximum range is 8.4m. \
-> The minimum distance gate should be kept at 0, because the sensor cannot completely block the energy from the preceding distance gates. \
-> You could triangulate the precise positions of multiple objects on an X/Y axis by using two sensors, and some fancy software (coming soon from _mumanchu_).
+> The minimum distance gate should be kept at 0, because the sensor cannot completely block the energy from the preceding distance gates.  
+
 
 
 ## Configuration Application (HLK-LD2410S_TOOL.exe)
