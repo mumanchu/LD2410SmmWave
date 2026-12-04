@@ -16,9 +16,9 @@ The WaveShare HMMD-mmWave-Sensor (LD2420) looks the same too, but appearances ca
 
 This board uses a binary UART protocol at a fixed speed of 115200 bps. Either `HardwareSerial` or `SoftwareSerial` can be used. If you have an MCU running at less that 120MHz you should use `HardwareSerial`, because it will probably be too slow for `SoftwareSerial` at 115200 bps.
 
-All settings are stored in nonvolatile memory, so they only need to be programmed/configured once. Use this library's `setXXX()` commands or the Hi-Link/ICLEGEND configuration application described below.
+All settings are stored in nonvolatile memory (except the _report mode_), so they only need to be programmed/configured once. Use this library's `setXXX()` commands or the Hi-Link/ICLEGEND configuration application described below.
 
-You do not really need this library to use the LD2410S. The sensor can be configured with the Hi-Link/ICLEGEND Windows application and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages via the UART interface and you'll need this library.
+You do not really need this library to use the LD2410S. Once the sensor has been configured, the settings are restored from nonvolatile memory on power-up, and the OT2 output can be polled to indicate occupied/unoccupied. But if you need more detailed information then you must poll the report messages via the UART interface and you'll need this library.
 
 
 ## Configuration and Report Mode, Standard and Minimal Report Messages
